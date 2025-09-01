@@ -14,6 +14,7 @@ import os
 import multiprocessing
 from time import strftime
 import re
+import glori_tools.pipelines as pipelines_pkg
 
 
 def run_command(file,combine,untreated,rvs_fac,Threads):
@@ -205,11 +206,10 @@ def get_sites(chr):
                     background+" --method " + statmethod,shell=True)
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description="GLORI-tools for detecting m6A sites from high-throughput sequencing data")
 
     group_required = parser.add_argument_group("Required")
-    group_required.add_argument("-i", "--NSdir", nargs="?", type=str, default=sys.stdin,help = "Directory where GLORI-tool is located")
     group_required.add_argument("-q", "--fastq", nargs="?", type=str, default=sys.stdin,
                         help="fastq files with surfix as _1.fq;_1.fastq;_2.fq;_2.fastq")
     group_required.add_argument("-f", "--reference", nargs="?", type=str, default=sys.stdin, help="Index file for the plus strand of the genome")
@@ -268,9 +268,9 @@ if __name__ == "__main__":
                             help="A-cutoffs, The cutoff for the minimum number of remained A bases in each read")
 
     options = parser.parse_args()
-    global genome,genome2,transgenome, outputdir,tool,Threads,mulMax,mismatch,anno,baseanno,prx,rvsref,outputprefix,FilterN
+    global genome,genome2,transgenome, outputdir,tool,Threads,mulMax,mismatch,anno,baseanno,prx,rvsref,outputprefix,FilterN,NStoolsdir
     global Cov,Counts,minRatio,pvalue,adjP,multiAratio,AGRatio,geneCR,AG_number_gene,statmethod,background,NAbackground,Acutoffs
-    NStoolsdir = options.NSdir+"/pipelines/"
+    NStoolsdir = os.path.dirname(pipelines_pkg.__file__) + "/"
     genome = options.reference
     genome2 = options.reference2
     transgenome = options.transref
@@ -307,3 +307,6 @@ if __name__ == "__main__":
     run_command(options.fastq,options.combine,options.untreated,options.rvs_fac,Threads)
 
 
+
+if __name__ == "__main__":
+    main()
